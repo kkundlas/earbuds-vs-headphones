@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earbuds vs Over-Ear – Auto Motion Graphics</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07070c;
+  --fg:#eae8e3;
+  --accent:#ff4d4d;
+  --accent2:#00d4ff;
+  --warn:#ffaa00;
+  --safe:#00e87b;
+}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:var(--bg);color:var(--fg);
+  font-family:'Outfit',sans-serif;
+}
+
+/* ── VIEWPORT LOCK 16:9 ── */
+.viewport{
+  width:100vw;height:100vh;
+  position:relative;overflow:hidden;
+}
+
+/* ── SCENES ── */
+.scene{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px;
+  opacity:0;
+  pointer-events:none;
+  transition:none;
+}
+.scene.active{opacity:1;pointer-events:auto}
+.scene.fade-in{animation:sceneFadeIn 0.9s ease forwards}
+.scene.fade-out{animation:sceneFadeOut 0.7s ease forwards}
+
+/* ── SCENE 1: TITLE ── */
+#s1{background:radial-gradient(ellipse at 50% 40%,#151528 0%,var(--bg) 70%)}
+#s1 h1{
+  font-size:clamp(2.8rem,5.5vw,5.5rem);
+  font-weight:900;text-align:center;
+  letter-spacing:-0.03em;line-height:1.08;
+  opacity:0;transform:translateY(40px);
+}
+#s1 h1.anim{animation:slideUp 0.9s 0.3s cubic-bezier(.23,1,.32,1) forwards}
+#s1 .hl{color:var(--accent)}
+#s1 .hl2{color:var(--accent2)}
+#s1 .sub{
+  font-size:clamp(1rem,2vw,1.35rem);
+  color:#777;margin-top:18px;text-align:center;
+  font-weight:300;opacity:0;transform:translateY(20px);
+}
+#s1 .sub.anim{animation:slideUp 0.8s 0.9s ease forwards}
+#s1 .byline{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.8rem;color:var(--accent);
+  letter-spacing:0.18em;text-transform:uppercase;
+  margin-top:36px;opacity:0;
+}
+#s1 .byline.anim{animation:slideUp 0.7s 1.4s ease forwards}
+
+/* floating particles */
+.ptcl{position:absolute;border-radius:50%;opacity:0;pointer-events:none}
+.ptcl.go{animation:particleDrift 6s ease-in-out infinite}
+
+/* ── SCENE 2: +7-9 dB ── */
+#s2{background:linear-gradient(170deg,var(--bg) 0%,#0d0d1a 100%)}
+.s2-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:clamp(1.4rem,3vw,2.2rem);
+  font-weight:700;color:#fff;
+  background:var(--accent);
+  padding:10px 32px;border-radius:60px;
+  opacity:0;transform:scale(0.4);
+  margin-bottom:36px;
+}
+.s2-badge.anim{animation:popBounce 0.6s 0.3s cubic-bezier(.17,.67,.35,1.4) forwards}
+.s2-bars{
+  display:flex;gap:clamp(36px,8vw,100px);
+  align-items:flex-end;margin-bottom:36px;
+}
+.s2-col{text-align:center}
+.s2-col .ico{font-size:clamp(3rem,6vw,5rem);display:block;margin-bottom:10px;opacity:0}
+.s2-col .ico.anim{animation:slideUp 0.6s ease forwards}
+.s2-bar{
+  width:clamp(56px,10vw,90px);
+  background:#16162a;border-radius:10px;
+  position:relative;overflow:hidden;height:0;
+}
+.s2-bar .fill{
+  position:absolute;bottom:0;width:100%;height:100%;
+  border-radius:10px;
+}
+.s2-bar.ear{--h:220px}.s2-bar.ear .fill{background:linear-gradient(0deg,#ff4d4d22,var(--accent))}
+.s2-bar.over{--h:150px}.s2-bar.over .fill{background:linear-gradient(0deg,#00d4ff22,var(--accent2))}
+.s2-bar.grow{animation:barGrow 1.2s cubic-bezier(.23,1,.32,1) forwards}
+.s2-lbl{
+  font-family:'JetBrains Mono',monospace;
+  font-size:clamp(1.6rem,3.5vw,2.6rem);
+  font-weight:700;margin-top:10px;opacity:0;
+}
+.s2-lbl.anim{animation:slideUp 0.5s ease forwards}
+.s2-lbl.red{color:var(--accent)}.s2-lbl.blue{color:var(--accent2)}
+.s2-name{
+  font-size:clamp(0.7rem,1.3vw,0.95rem);
+  font-weight:600;text-transform:uppercase;
+  letter-spacing:0.12em;color:#666;margin-top:4px;
+  opacity:0;
+}
+.s2-name.anim{animation:slideUp 0.5s ease forwards}
+.s2-exp{
+  max-width:580px;text-align:center;
+  font-size:clamp(0.95rem,1.8vw,1.2rem);
+  color:#999;line-height:1.7;opacity:0;
+  transform:translateY(20px);
+}
+.s2-exp.anim{animation:slideUp 0.8s ease forwards}
+.s2-exp strong{color:var(--fg)}
+.s2-cite{color:#444;font-size:0.75rem;margin-top:14px;opacity:0}
+.s2-cite.anim{animation:slideUp 0.5s ease forwards}
+
+/* ── SCENE 3: ENVIRONMENT ── */
+#s3{background:radial-gradient(ellipse at 50% 80%,#0f1520 0%,var(--bg) 70%)}
+#s3 h2{
+  font-size:clamp(1.4rem,3vw,2.2rem);
+  font-weight:800;margin-bottom:36px;
+  text-align:center;opacity:0;transform:translateY(30px);
+}
+#s3 h2.anim{animation:slideUp 0.8s ease forwards}
+.s3-grid{
+  display:flex;gap:clamp(16px,4vw,48px);
+  max-width:820px;width:100%;
+}
+.s3-card{
+  flex:1;background:#11111e;border:1px solid #1e1e30;
+  border-radius:18px;padding:clamp(18px,3vw,32px);
+  text-align:center;position:relative;overflow:hidden;
+  opacity:0;transform:translateY(40px) scale(0.95);
+}
+.s3-card.anim{animation:cardReveal 0.7s cubic-bezier(.23,1,.32,1) forwards}
+.s3-card .eico{font-size:clamp(2.2rem,4vw,3.2rem);display:block;margin-bottom:10px}
+.s3-card h3{
+  font-size:clamp(0.85rem,1.6vw,1.1rem);
+  font-weight:700;text-transform:uppercase;
+  letter-spacing:0.08em;margin-bottom:6px;
+}
+.s3-card.quiet h3{color:var(--safe)}
+.s3-card.noisy h3{color:var(--warn)}
+.s3-card p{font-size:clamp(0.75rem,1.3vw,0.95rem);color:#888;line-height:1.5}
+.s3-db{
+  font-family:'JetBrains Mono',monospace;
+  font-size:clamp(1.8rem,3.5vw,2.8rem);
+  font-weight:700;margin:10px 0;
+}
+.s3-card.quiet .s3-db{color:var(--safe)}
+.s3-card.noisy .s3-db{color:var(--warn)}
+.s3-boost{
+  display:flex;align-items:center;justify-content:center;
+  gap:6px;font-family:'JetBrains Mono',monospace;
+  font-size:clamp(0.85rem,1.6vw,1.1rem);
+  color:var(--accent);font-weight:700;margin-top:8px;
+}
+.s3-boost svg{animation:pulseArr 1s ease infinite}
+.s3-card.noisy::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent,transparent 8px,#ffaa0006 8px,#ffaa0006 10px);
+  animation:noiseShift 0.35s linear infinite;pointer-events:none;
+}
+.s3-foot{
+  max-width:560px;text-align:center;
+  font-size:clamp(0.9rem,1.7vw,1.15rem);
+  color:#888;line-height:1.7;margin-top:32px;
+  opacity:0;transform:translateY(20px);
+}
+.s3-foot.anim{animation:slideUp 0.8s ease forwards}
+.s3-foot strong{color:var(--warn)}
+
+/* ── SCENE 4: DANGER METER ── */
+#s4{background:linear-gradient(180deg,var(--bg) 0%,#130a0a 50%,var(--bg) 100%)}
+#s4 h2{
+  font-size:clamp(1.3rem,3vw,2.2rem);
+  font-weight:800;margin-bottom:32px;
+  text-align:center;opacity:0;transform:translateY(30px);
+}
+#s4 h2.anim{animation:slideUp 0.8s ease forwards}
+.s4-meter{
+  width:min(88%,720px);height:44px;
+  background:#161616;border-radius:22px;
+  position:relative;overflow:hidden;margin-bottom:18px;
+  opacity:0;
+}
+.s4-meter.anim{opacity:1;transition:opacity 0.4s}
+.s4-fill{
+  height:100%;border-radius:22px;width:0;
+  background:linear-gradient(90deg,var(--safe),var(--warn) 55%,var(--accent) 100%);
+}
+.s4-fill.go{animation:meterFill 2.8s 0.2s cubic-bezier(.23,1,.32,1) forwards}
+.s4-labels{
+  display:flex;justify-content:space-between;
+  width:min(88%,720px);
+  font-family:'JetBrains Mono',monospace;
+  font-size:clamp(0.55rem,1vw,0.8rem);
+  color:#555;margin-bottom:36px;
+  opacity:0;
+}
+.s4-labels.anim{animation:fadeIn 0.6s 0.4s ease forwards}
+.s4-msg{
+  max-width:620px;text-align:center;
+  font-size:clamp(1.1rem,2.2vw,1.6rem);
+  font-weight:300;line-height:1.8;
+  opacity:0;transform:translateY(20px);
+}
+.s4-msg.anim{animation:slideUp 0.8s ease forwards}
+.s4-msg em{color:var(--accent);font-style:normal;font-weight:700}
+
+/* ── SCENE 5: BOTTOM LINE ── */
+#s5{background:radial-gradient(ellipse at 50% 30%,#0a1520 0%,var(--bg) 70%)}
+.s5-box{
+  max-width:700px;width:90%;
+  border-radius:22px;padding:clamp(28px,4vw,52px);
+  text-align:center;position:relative;
+  background:#0a0a1088;
+  border:2px solid transparent;
+  background-clip:padding-box;
+  opacity:0;transform:translateY(40px) scale(0.96);
+}
+.s5-box::before{
+  content:'';position:absolute;inset:-2px;border-radius:24px;
+  background:linear-gradient(135deg,var(--accent2),transparent 45%,var(--accent));
+  z-index:-1;
+}
+.s5-box.anim{animation:cardReveal 0.9s cubic-bezier(.23,1,.32,1) forwards}
+.s5-box h2{
+  font-size:clamp(1.4rem,3vw,2.2rem);
+  font-weight:800;margin-bottom:18px;
+}
+.s5-box .hl{color:var(--accent)}.s5-box .hl2{color:var(--accent2)}
+.s5-box p{
+  font-size:clamp(0.9rem,1.7vw,1.15rem);
+  color:#bbb;line-height:1.8;
+}
+.s5-box p strong{color:var(--fg)}
+.s5-key{
+  color:var(--accent2);font-weight:700;
+  font-size:clamp(1rem,2vw,1.3rem);
+  margin-top:18px;opacity:0;transform:translateY(15px);
+}
+.s5-key.anim{animation:slideUp 0.7s ease forwards}
+.s5-credit{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;color:#444;
+  letter-spacing:0.14em;text-transform:uppercase;
+  margin-top:42px;opacity:0;
+}
+.s5-credit.anim{animation:slideUp 0.6s ease forwards}
+
+/* ── PROGRESS BAR ── */
+.progress{
+  position:fixed;bottom:0;left:0;
+  height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent));
+  width:0;z-index:999;
+  transition:width 0.4s ease;
+}
+
+/* ── KEYFRAMES ── */
+@keyframes sceneFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sceneFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popBounce{from{opacity:0;transform:scale(0.4)}to{opacity:1;transform:scale(1)}}
+@keyframes barGrow{from{height:0}to{height:var(--h)}}
+@keyframes cardReveal{from{opacity:0;transform:translateY(40px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes meterFill{0%{width:0}40%{width:55%}70%{width:78%}100%{width:92%}}
+@keyframes pulseArr{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(-5px);opacity:.5}}
+@keyframes noiseShift{from{transform:translateX(0)}to{transform:translateX(10px)}}
+@keyframes particleDrift{
+  0%{opacity:0;transform:translateY(0) scale(0)}
+  15%{opacity:.35}80%{opacity:.35}
+  100%{opacity:0;transform:translateY(-180px) scale(1.3)}
+}
+
+@media(max-width:600px){
+  .s3-grid{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div class="viewport">
+  <div class="progress" id="prog"></div>
+
+  <!-- SCENE 1 -->
+  <div class="scene active" id="s1">
+    <div class="ptcl" style="width:5px;height:5px;background:var(--accent);top:18%;left:12%"></div>
+    <div class="ptcl" style="width:4px;height:4px;background:var(--accent2);top:55%;left:82%"></div>
+    <div class="ptcl" style="width:6px;height:6px;background:var(--warn);top:38%;left:62%"></div>
+    <div class="ptcl" style="width:3px;height:3px;background:var(--accent);top:72%;left:28%"></div>
+    <div class="ptcl" style="width:7px;height:7px;background:var(--accent2);top:25%;left:48%"></div>
+    <h1 id="s1h"><span class="hl">Earbuds</span> vs <span class="hl2">Over-Ear</span><br>Headphones</h1>
+    <p class="sub" id="s1sub">Acoustics, Behavior &amp; the Evidence on Hearing Risk</p>
+    <p class="byline" id="s1by">Kulmeet Kundlas MD</p>
+  </div>
+
+  <!-- SCENE 2 -->
+  <div class="scene" id="s2">
+    <div class="s2-badge" id="s2badge">+7–9 dB Higher SPL</div>
+    <div class="s2-bars">
+      <div class="s2-col">
+        <span class="ico" id="s2ico1">🎧</span>
+        <div class="s2-bar over" id="s2bar1"><div class="fill"></div></div>
+        <div class="s2-lbl blue" id="s2lbl1">~94 dB</div>
+        <div class="s2-name" id="s2n1">Over-Ear</div>
+      </div>
+      <div class="s2-col">
+        <span class="ico" id="s2ico2">🔌</span>
+        <div class="s2-bar ear" id="s2bar2"><div class="fill"></div></div>
+        <div class="s2-lbl red" id="s2lbl2">~102 dB</div>
+        <div class="s2-name" id="s2n2">Earbuds</div>
+      </div>
+    </div>
+    <p class="s2-exp" id="s2exp">At <strong>identical electrical input</strong>, earbuds deliver 7–9 dB more sound pressure — the <strong>smaller ear canal volume</strong> amplifies pressure to the eardrum.</p>
+    <p class="s2-cite" id="s2cite">Fligor &amp; Cox, 2004 · The Hearing Review</p>
+  </div>
+
+  <!-- SCENE 3 -->
+  <div class="scene" id="s3">
+    <h2 id="s3h">Where You Listen Changes <span style="color:var(--warn)">Everything</span></h2>
+    <div class="s3-grid">
+      <div class="s3-card quiet" id="s3c1">
+        <span class="eico">🏠</span>
+        <h3>Quiet Environment</h3>
+        <p>Users self-regulate to similar levels regardless of device type</p>
+        <div class="s3-db">~70 dBA</div>
+        <p style="color:var(--safe);font-size:0.85rem">✓ Generally Safe</p>
+        <p style="color:#444;font-size:0.7rem;margin-top:6px">Fligor &amp; Ives, 2006</p>
+      </div>
+      <div class="s3-card noisy" id="s3c2">
+        <span class="eico">🚇</span>
+        <h3>Noisy Environment</h3>
+        <p>Transit, gyms, streets — volume rises dramatically</p>
+        <div class="s3-db">88–93 dBA</div>
+        <div class="s3-boost">
+          <svg width="14" height="18" viewBox="0 0 16 20"><path d="M8 0 L16 12 L11 12 L11 20 L5 20 L5 12 L0 12Z" fill="currentColor" transform="rotate(180 8 10)"/></svg>
+          +13 dB above background
+        </div>
+        <p style="color:#444;font-size:0.7rem;margin-top:6px">Hoshina et al., 2022</p>
+      </div>
+    </div>
+    <p class="s3-foot" id="s3foot">The critical danger isn't the device — it's <strong>ambient noise compensation</strong>. Users crank volume to overcome background noise.</p>
+  </div>
+
+  <!-- SCENE 4 -->
+  <div class="scene" id="s4">
+    <h2 id="s4h">Sound Exposure <span style="color:var(--accent)">Danger Spectrum</span></h2>
+    <div class="s4-meter" id="s4meter"><div class="s4-fill" id="s4fill"></div></div>
+    <div class="s4-labels" id="s4labels">
+      <span>60 dBA<br><span style="color:var(--safe)">Safe</span></span>
+      <span>75 dBA<br><span style="color:var(--safe)">Moderate</span></span>
+      <span>85 dBA<br><span style="color:var(--warn)">Limit</span></span>
+      <span>93 dBA<br><span style="color:var(--accent)">Danger</span></span>
+      <span>100+ dBA<br><span style="color:var(--accent)">Injury</span></span>
+    </div>
+    <div class="s4-msg" id="s4msg">At <em>88–93 dBA</em>, permissible exposure is <em>1–4 hours</em>.<br>Most daily commuters exceed this — <em>every single day</em>.</div>
+  </div>
+
+  <!-- SCENE 5 -->
+  <div class="scene" id="s5">
+    <div class="s5-box" id="s5box">
+      <h2>The <span class="hl2">Bottom Line</span></h2>
+      <p>Earbuds pose greater risk <strong>not because of inherent acoustic danger</strong>, but because they are <strong>used in noisier mobile environments</strong> where users compensate by raising volume into the damage zone.</p>
+      <br>
+      <p>The occlusion effect alters perceived bass but is <strong>not a primary driver of hearing loss</strong>.</p>
+    </div>
+    <p class="s5-key" id="s5key">The real risk is behavioral — not the device.</p>
+    <p class="s5-credit" id="s5credit">Kulmeet Kundlas MD · Evidence-Based Patient Education</p>
+  </div>
+</div>
+
+<script>
+const SCENES = [
+  { id:'s1', dur:6000, enter: () => {
+    q('#s1h').classList.add('anim');
+    q('#s1sub').classList.add('anim');
+    q('#s1by').classList.add('anim');
+    document.querySelectorAll('#s1 .ptcl').forEach((p,i) => {
+      setTimeout(() => p.classList.add('go'), i*400);
+      p.style.animationDelay = (i*1.2)+'s';
+    });
+  }},
+  { id:'s2', dur:7000, enter: () => {
+    at(200, () => q('#s2badge').classList.add('anim'));
+    at(600, () => { q('#s2ico1').classList.add('anim'); q('#s2ico2').classList.add('anim'); });
+    at(900, () => { q('#s2bar1').classList.add('grow'); });
+    at(1100, () => { q('#s2bar2').classList.add('grow'); });
+    at(1800, () => { q('#s2lbl1').classList.add('anim'); q('#s2n1').classList.add('anim'); });
+    at(2100, () => { q('#s2lbl2').classList.add('anim'); q('#s2n2').classList.add('anim'); });
+    at(2800, () => q('#s2exp').classList.add('anim'));
+    at(3400, () => q('#s2cite').classList.add('anim'));
+  }},
+  { id:'s3', dur:8000, enter: () => {
+    at(200, () => q('#s3h').classList.add('anim'));
+    at(700, () => q('#s3c1').classList.add('anim'));
+    at(1200, () => q('#s3c2').classList.add('anim'));
+    at(2500, () => q('#s3foot').classList.add('anim'));
+  }},
+  { id:'s4', dur:7000, enter: () => {
+    at(200, () => q('#s4h').classList.add('anim'));
+    at(600, () => { q('#s4meter').classList.add('anim'); q('#s4fill').classList.add('go'); });
+    at(800, () => q('#s4labels').classList.add('anim'));
+    at(3200, () => q('#s4msg').classList.add('anim'));
+  }},
+  { id:'s5', dur:8000, enter: () => {
+    at(300, () => q('#s5box').classList.add('anim'));
+    at(1800, () => q('#s5key').classList.add('anim'));
+    at(2800, () => q('#s5credit').classList.add('anim'));
+  }}
+];
+
+let current = 0;
+const totalDur = SCENES.reduce((a,s) => a + s.dur, 0);
+let elapsed = 0;
+const prog = q('#prog');
+
+function q(sel){ return document.querySelector(sel) }
+function at(ms, fn){ setTimeout(fn, ms) }
+
+function showScene(idx){
+  if(idx >= SCENES.length) return; // stay on last
+  const prev = idx > 0 ? document.getElementById(SCENES[idx-1].id) : null;
+  const next = document.getElementById(SCENES[idx].id);
+
+  if(prev){
+    prev.classList.remove('active','fade-in');
+    prev.classList.add('fade-out');
+    setTimeout(() => { prev.classList.remove('fade-out'); prev.style.opacity='0'; }, 700);
+  }
+
+  setTimeout(() => {
+    next.classList.add('active','fade-in');
+    next.style.opacity='1';
+    SCENES[idx].enter();
+  }, prev ? 500 : 0);
+
+  // schedule next
+  if(idx < SCENES.length - 1){
+    setTimeout(() => {
+      current = idx + 1;
+      showScene(current);
+    }, SCENES[idx].dur);
+  }
+}
+
+// progress bar
+function tickProgress(){
+  elapsed += 100;
+  const pct = Math.min((elapsed / totalDur) * 100, 100);
+  prog.style.width = pct + '%';
+  if(pct < 100) setTimeout(tickProgress, 100);
+}
+
+// start
+window.addEventListener('load', () => {
+  showScene(0);
+  tickProgress();
+});
+</script>
+</body>
+</html>
